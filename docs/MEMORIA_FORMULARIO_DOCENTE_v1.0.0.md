@@ -1,0 +1,328 @@
+# Memoria del proyecto — Diagnóstico y reserva de sesiones IA para docentes
+
+- **Versión:** 1.0.0
+- **Fecha de consolidación:** 2026-12-05 (America/Lima)
+- **Estado:** especificación lista para iniciar desarrollo local; implementación no iniciada ni verificada.
+- **Documento base:** `ESPECIFICACION_FORMULARIO_DOCENTE.md`, más las decisiones posteriores de esta conversación.
+- **Uso:** fuente de verdad funcional y técnica para el usuario, ChatGPT y Codex. Esta versión sustituye las instrucciones incompatibles del documento base. No es evidencia de código implementado.
+
+## 1. Objetivo, alcance y prioridades
+
+Construir una landing page de una sola página para diagnosticar necesidades de docentes y reservar una sesión de aprendizaje de inteligencia artificial. El programa contempla dos sesiones gratuitas, individuales y en vivo, de 35 minutos cada una. Se busca conocer el contexto del docente, su experiencia con IA, sus necesidades, carga de trabajo, programas habituales y expectativas, para personalizar las sesiones y detectar oportunidades de reducción de tiempo, practicidad y calidad educativa. Las respuestas sobre carga de trabajo son aproximaciones, no evidencia de ahorro real ni de frustración.
+
+**Decisiones confirmadas por el usuario:**
+- Mobile First; responsive básico para tablets, laptops y escritorio.
+- HTML5, CSS nativo y JavaScript puro; ningún framework ni librería necesaria en ejecución. Una sola página sin recargas entre pasos.
+- Estilo moderno minimalista, con dirección editorial inspirada en cuatro imágenes de referencia compartidas.
+- Una pregunta de diagnóstico a la vez; siete preguntas definidas con lógica condicional. Sin cronómetros, cuentas regresivas ni preguntas de diagnóstico adicionales.
+- Identificación previa: nombre y apellido, número de WhatsApp.
+- Calendario de diciembre con selección de fecha y un rango horario. Los horarios reservados deben quedar indisponibles para otros docentes en la versión real.
+- Al finalizar, pantalla de agradecimiento.
+- Primero implementar y probar en local. Después integrar Google Sheets, y finalmente desplegar. No conectar servicios externos, configurar credenciales ni publicar en esta fase.
+
+**Objetivos y propuestas aún no validados:** tiempo de 1–2 minutos para el diagnóstico (no prometer ese tiempo para el flujo completo con identificación y reserva); desempeño fluido, peso propio objetivo <100 KB sin comprimir, sin fuentes remotas, sin animaciones decorativas, sin llamadas a servicios durante las preguntas. La meta de duración se verificará con docentes reales. La reserva de la primera sesión únicamente y coordinación de la segunda por WhatsApp es la propuesta de trabajo, pendiente de confirmación.
+
+## 2. Flujo general y pantalla de bienvenida
+
+Bienvenida → identificación → P01 → P02 → P03 → P04/P05 si aplican → P06 → P07 → calendario y horario → confirmar → agradecimiento.
+
+- Una pregunta visible a la vez, sin rutas externas. Fecha y horario pueden compartir una pantalla. La confirmación explícita puede quedar en esa misma pantalla para evitar un paso redundante.
+- Todas las pantallas intermedias deben permitir volver y conservar el estado relevante. Desde P01 regresar a identificación; desde identificación regresar a bienvenida. Desde calendario regresar a P07. Desde agradecimiento no reenviar accidentalmente.
+
+Textos de bienvenida (conservar del documento base):
+- Título: ¡Personalicemos tu primera sesión!
+- Descripción: Quiero conocer un poco sobre tu trabajo para preparar una clase que realmente te sea útil.
+- Texto de apoyo adaptado al nuevo alcance (provisional): El diagnóstico te tomará 1–2 minutos aproximadamente.
+- Nota: No es un examen. No hay respuestas incorrectas.
+- Botón: Comenzar.
+
+## 3. Identificación del docente
+
+Antes de P01, una pantalla con dos campos obligatorios: nombre y apellido (un campo de nombre completo como decisión provisional de interfaz) y número de WhatsApp. No solicitar datos de estudiantes, contraseñas, documentos de identidad ni más datos de contacto.
+
+- Nombre: no exigir un patrón rígido de nombres/apellidos; aceptar tildes, espacios y guiones; recortar espacios externos y rechazar vacío.
+- WhatsApp: interfaz móvil con `type=tel`, ejemplo de número peruano, prefijo +51 como valor orientativo; permitir formato internacional y espacios/separadores habituales. Normalizar de forma consistente y validar sintaxis razonable sin afirmar verificar la titularidad o existencia del número. Guardar como texto, nunca como número.
+- Botón Continuar. Validaciones amables y accesibles. No enviar datos en este paso.
+- En la demo utilizar datos ficticios. En producción mostrar un aviso de finalidad del tratamiento de nombre, teléfono, respuestas y reserva; definir información y política de privacidad antes de publicar. No persistir datos personales en localStorage por defecto.
+
+## 4. Preguntas y opciones (especificación funcional)
+
+### P01 — Contexto profesional
+**¿En qué nivel y área enseñas?**
+
+Tipo: texto corto. Placeholder: «Ej. Primaria, 3.er grado, Matemática». Botón Continuar. Respuesta requerida, sin exigir formato específico. Finalidad: contextualizar los ejemplos y materiales.
+
+### P02 — Experiencia previa
+**¿Has utilizado inteligencia artificial, como ChatGPT o Gemini?**
+
+Tipo: selección única. Opciones:
+- Nunca.
+- Algunas veces.
+- Ocasionalmente en mi trabajo.
+- Frecuentemente en mi trabajo.
+
+Avance automático al seleccionar. Finalidad: adaptar el punto de partida de la enseñanza.
+
+### P03 — Necesidades del docente
+**¿Qué actividades de tu trabajo te gustaría facilitar?**
+
+Tipo: selección múltiple. Texto auxiliar: «Puedes seleccionar varias opciones».
+
+Opciones (ID interno entre paréntesis, no mostrar al docente):
+- Crear fichas y materiales didácticos. (materials)
+- Preparar sesiones o unidades de aprendizaje. (planning)
+- Crear diapositivas. (slides)
+- Organizar mis archivos. (files)
+- Adaptar materiales que ya tengo. (adapt)
+- Preparar evaluaciones. (assessment)
+- Elaborar informes o registros. (reports)
+- Otra actividad. (other)
+- Aún no lo sé. (unknown)
+
+Si selecciona Otra actividad, mostrar un campo de texto corto opcional en la misma pantalla, placeholder «¿Qué otra actividad?». Si la desmarca, limpiar ese texto. Aún no lo sé es excluyente: al marcarla se desmarcan las otras opciones y viceversa. Requerir al menos una opción para continuar. Botón Continuar. Finalidad: descubrir necesidades sin forzar una única prioridad.
+
+### P04 — Frecuencia (dinámica)
+La redacción depende de P03; consultar sección 5. Ejemplo con una sola selección:
+
+**¿Con qué frecuencia creas fichas y materiales didácticos?**
+
+Tipo: selección única. Opciones:
+- 5 o más días por semana.
+- 2 a 4 días por semana.
+- 1 día por semana.
+- Menos de 1 día por semana.
+- No lo sé.
+
+Avance automático. Finalidad: conocer los días habituales en los que se realiza al menos una tarea seleccionada.
+
+### P05 — Tiempo invertido (dinámica)
+La redacción depende de P03; consultar sección 5. Ejemplo con una sola selección:
+
+**¿Cuánto tiempo dedicas a crear fichas y materiales didácticos en un día en que los preparas?**
+
+Texto auxiliar: «Incluye el tiempo de revisión, si corresponde».
+
+Tipo: selección única. Opciones:
+- Hasta 30 minutos.
+- Más de 30 minutos y hasta 1 hora.
+- Más de 1 y hasta 2 horas.
+- Más de 2 horas.
+- No lo sé.
+
+Avance automático. Finalidad: aproximar la carga de trabajo en un día activo habitual, no medir la frustración directamente.
+
+### P06 — Programas habituales
+**¿Qué programas utilizas normalmente en tu día a día?**
+
+Tipo: selección múltiple con campo de texto libre complementario. Texto auxiliar: «Puedes seleccionar varias opciones».
+
+Opciones:
+- Microsoft Word, PowerPoint o Excel.
+- Google Drive, Docs o Slides.
+- Canva.
+- ChatGPT o Claude.
+
+Debajo de las opciones, mostrar siempre un campo de texto corto opcional, con etiqueta «¿Utilizas algún otro programa?» y placeholder «Ej. WhatsApp, Gemini, Zoom…». No incluir casillas Otros programas ni Ninguno de estos. El campo puede responderse aunque no marque ninguna opción. No exigir que seleccione o escriba algo: permitir Continuar sin respuesta. El texto libre no sustituye ni borra las opciones elegidas. Finalidad: conocer el entorno cotidiano, no solo la preparación de clases. Una opción agrupada indica que usa al menos uno de los programas del grupo, no necesariamente todos.
+
+### P07 — Expectativas de aprendizaje
+**¿Qué te gustaría aprender a hacer con inteligencia artificial?**
+
+Tipo: texto breve opcional. Placeholder: «Ej. Crear fichas con imágenes para mis estudiantes…». Texto auxiliar: «Puedes contármelo con tus propias palabras». Botones Continuar a la reserva y Omitir (este último deja P07 vacía y abre la reserva). Ninguno guarda ni envía todavía. Finalidad: descubrir expectativas o necesidades no contempladas sin exigir explicaciones largas.
+
+## 5. Lógica condicional de P04 y P05
+
+Utilizar las selecciones concretas de P03 y conservarlas en el estado del formulario. Las tareas predefinidas tienen las siguientes formas de redacción:
+
+| ID | Frase para frecuencia | Frase en infinitivo para tiempo |
+|---|---|---|
+| materials | creas fichas y materiales didácticos | crear fichas y materiales didácticos |
+| planning | preparas sesiones o unidades de aprendizaje | preparar sesiones o unidades de aprendizaje |
+| slides | creas diapositivas | crear diapositivas |
+| files | organizas tus archivos | organizar tus archivos |
+| adapt | adaptas materiales que ya tienes | adaptar materiales que ya tienes |
+| assessment | preparas evaluaciones | preparar evaluaciones |
+| reports | elaboras informes o registros | elaborar informes o registros |
+
+Reglas:
+1. Una tarea predefinida: P04 «¿Con qué frecuencia [frase conjugada]?». P05 «¿Cuánto tiempo dedicas a [frase en infinitivo] en un día en que realizas esa tarea?». Para materials se puede usar la variante de P05 indicada arriba. Mostrar siempre explícitamente la tarea en ambas preguntas.
+2. Dos tareas predefinidas: si la frase es corta, unir las formas de P04 con «o» y las formas de P05 con «o», añadiendo «en total» y «en un día en que realizas alguna de ellas». Ejemplo P04: «¿Con qué frecuencia creas fichas y materiales didácticos o creas diapositivas?». P05: «¿Cuánto tiempo dedicas en total a crear fichas y materiales didácticos o crear diapositivas en un día en que realizas alguna de ellas?». Se cuentan los días en que realiza una o ambas; el tiempo incluye ambas si las realiza ese día.
+3. Tres o más tareas, dos que formen una frase demasiado larga, o cualquier tarea Otra con texto: usar preguntas genéricas y mostrar todas las tareas concretas seleccionadas en etiquetas visibles en cada pantalla. P04: «¿En cuántos días de una semana habitual realizas al menos una de estas tareas?». P05: «En un día en que realizas alguna de estas tareas, ¿cuánto tiempo les dedicas en total?». Si la única tarea concreta es Otra con texto, usar «¿Con qué frecuencia realizas esta tarea?» y «¿Cuánto tiempo dedicas a esta tarea en un día en que la realizas?», con su texto literal visible. No transformar automáticamente texto libre en verbos conjugados.
+4. Si selecciona Aún no lo sé, o solo Otra actividad sin especificar texto, saltar P04 y P05 e ir directamente a P06. Si selecciona Otra sin texto junto a tareas predefinidas, utilizar solamente las tareas concretas para P04 y P05. Registrar los saltos como no aplicables (null), no como cero ni como No lo sé.
+5. Si hay varias tareas, P04 y P05 representan la carga conjunta. No asignar el tiempo total a cada actividad ni sumar los días de cada tarea. No generar dos preguntas por cada actividad.
+6. Si al volver a P03 se modifica el conjunto de actividades o el texto de Otra que se mide, invalidar las respuestas anteriores de P04 y P05 y solicitarlas de nuevo si corresponde. Si no cambia el conjunto medido, conservarlas. P06 y P07 no deben perderse.
+
+## 6. Navegación, estado y validación
+
+- Ruta normal: P01 → P02 → P03 → P04 → P05 → P06 → P07 → reserva. Ruta corta: P01 → P02 → P03 → P06 → P07 → reserva.
+- P02, P04 y P05 avanzan automáticamente al seleccionar; P01, P03 y P06 tienen Continuar. P07 permite Continuar a la reserva u Omitir (limpia P07), sin envío previo.
+- Botón Volver en cada pregunta; usar la ruta aplicable, nunca pasos saltados. Conservar respuestas, incluidas P06 y P07, salvo cambios de contexto indicados en sección 5.
+- Barra de progreso discreta basada en la ruta de diagnóstico aplicable; no contar como obligatorias las preguntas omitidas por lógica. Identificación y reserva son etapas diferenciadas. No usar temporizador.
+- Sin respuestas preseleccionadas. Validaciones junto a los campos. Foco accesible al cambiar de paso, controles nativos semánticos, teclado y lector de pantalla; impedir dobles avances por toques rápidos.
+- **Criterio técnico provisional:** para dos tareas predefinidas, construir ambos textos completos y usar variantes directas si ambos tienen como máximo 150 caracteres; de lo contrario usar la variante genérica y mostrar las etiquetas. Mantener umbral configurable y probar en móvil. No aplicar el umbral a una sola tarea. El usuario no ha aprobado una cifra definitiva.
+- Comparar conjuntos de actividades concretas sin depender del orden; incluir texto de Otra cuando sea medido. Si cambia, limpiar P04 y P05 y solicitar de nuevo cuando corresponda. Si deja de aplicar, registrar `null`. No perder las otras respuestas.
+- Escapar o mostrar texto libre con `textContent`, nunca interpolarlo como HTML.
+
+## 7. Calendario y reserva
+
+**Requisitos confirmados:** calendario de diciembre, fecha única y horario único, mostrar rangos disponibles al elegir fecha, y no permitir reservar un horario ya ocupado. Se toma diciembre de 2026 y zona horaria America/Lima (UTC−5) como contexto de trabajo. Cada sesión dura 35 minutos. Ejemplos dados por el usuario: 3:00–3:35 pm, 3:45–4:20 pm, 4:30–5:05 pm. El descanso de 10 minutos se deduce de esos ejemplos y se propone como regla configurable.
+
+**Disponibilidad real pendiente:** días de atención, fines de semana, franjas de inicio/fin, excepciones y tratamiento de la segunda sesión. No dar por confirmados los días ni horarios de demostración.
+
+Implementación local:
+- Configurar mes/año, zona horaria, días habilitados, excepciones, duración, descanso y horarios mediante `config.js` sin editar la lógica de calendario.
+- Datos iniciales de demostración sugeridos: días hábiles del 7 al 23 de diciembre de 2026, tres rangos de ejemplo citados arriba; incluir algunos horarios ocupados de prueba. Etiquetar claramente el modo demo y permitir sustituir toda disponibilidad.
+- Calendario con inicio de semana lunes, días pasados/no habilitados/sin horarios libres deshabilitados; no preseleccionar fecha u horario. Usar fecha civil de Lima para comparar días, no UTC de forma accidental. Para pruebas reproducibles permitir inyectar una fecha de referencia; el uso normal usa la fecha actual de Lima.
+- En celular: calendario y horarios debajo. En escritorio: debajo o lado a lado si el espacio lo permite. Controles táctiles adecuados y estados disponible/seleccionado/reservado/no disponible distinguibles sin depender solo del color.
+- Al cambiar fecha, limpiar selección de horario; al regresar, mantener la selección si todavía está disponible. Mostrar rangos de inicio y fin en formato de 12 horas; indicar hora de Perú.
+- Confirmación explícita con fecha, hora, duración y nombre del docente si es útil. No guardar antes de pulsar Confirmar mi sesión. Bloquear el botón mientras se procesa y no mostrar éxito hasta recibir confirmación de la capa de datos.
+- En conflicto, actualizar disponibilidad, retirar selección inválida, informar con claridad y permitir otro horario sin perder diagnóstico. En error de guardado, conservar estado y permitir reintento. Si el resultado es incierto, reutilizar el mismo ID de envío al reintentar la misma operación.
+
+**Límite fundamental:** la demo local puede bloquear horarios en un mismo perfil de navegador usando localStorage con IDs de slots de prueba; no sincroniza navegadores/dispositivos ni ofrece garantías de exclusión concurrente. La reserva real exige una fuente compartida y validación atómica del lado servidor. No presentar la simulación como cita real. No guardar nombres, WhatsApp ni respuestas personales en localStorage. Si se simula una reserva persistente, guardar únicamente identificador de horario e ID opaco de operación, con opción documentada de reiniciar la demo.
+
+## 8. Envío y pantalla final
+
+Un solo envío lógico del diagnóstico y reserva al confirmar. Mantener toda la información en memoria de la página hasta ese momento; la recarga puede perder el borrador en esta fase. No añadir oferta comercial ni preguntas adicionales.
+
+Texto original de agradecimiento:
+
+> ¡Gracias por compartir tu experiencia!
+>
+> Tus respuestas me ayudarán a preparar una sesión enfocada en lo que realmente necesitas aprender.
+>
+> ¡Nos vemos pronto!
+>
+> Benjamín Cueva
+
+Añadir resumen de fecha y hora confirmadas. En modo local indicar explícitamente que es una simulación y que no se registró ninguna cita real ni se envió información a Sheets. Mostrar agradecimiento solo tras éxito de la capa de datos.
+
+## 9. Dirección visual y criterios de UX
+
+Referencias visuales aportadas (descripciones para conservar el contexto; los archivos de imagen deben acompañar al repositorio si se desea analizarlos directamente):
+- Sol Tekkers: fondo negro, naranja intenso, titulares sans serif pesados, alto contraste y protagonista visual expresivo.
+- Digitoria: blanco, tipografía negra extragrande y condensada, composición editorial, espacio negativo y acento cálido.
+- Anuncio corporativo con personaje de superhéroe: fondo rosado suave, texto rojo, tipografía limpia, tarjetas sencillas y contraste jerárquico.
+- Referencia editorial de Gab Mazzei: titulares condensados, acentos rojos, contraste fuerte, composición creativa y expresiva.
+
+Adoptar principios visuales, no copiar marcas, logotipos, imágenes de personajes ni composiciones literales. La identidad definitiva no está aprobada. Propuesta inicial:
+
+| Token | Valor orientativo |
+|---|---|
+| Texto principal | #101010 |
+| Fondo | #F7F6F2 |
+| Acento | #FF5722 |
+| Texto secundario | #777777 (ajustar si no cumple contraste) |
+| Tipografía | Sans serif de sistema; titulares fuertes y compactos, cuerpo legible |
+| Ancho de contenido | ~520 px en pantallas grandes, ampliar si calendario lo requiere |
+| Espaciado | escala coherente basada en múltiplos de 4 u 8 px |
+| Área táctil | objetivo mínimo 44 × 44 px |
+| Transiciones | 0–150 ms, respetar `prefers-reduced-motion` |
+
+Usar variables CSS para tokens, buen contraste (objetivo WCAG AA), foco visible, texto de cuerpo e inputs cómodos (orientativamente 16 px o más), layout sin scroll horizontal a 320 px. Sin fuentes CDN ni imágenes pesadas; recursos locales optimizados únicamente si aportan valor. Bienvenida expresiva, preguntas limpias, calendario funcional. No convertir la interfaz en un anuncio ni cambiar textos de diagnóstico por eslóganes. No añadir menús, navegación de marketing ni elementos distractores. Priorizar el área útil en móviles con teclado abierto y no esconder botones.
+
+## 10. Arquitectura y estructura propuesta
+
+HTML/CSS/JS nativos. ES modules si resultan útiles, ejecutados mediante servidor HTTP estático local. Sin instalación de dependencias, bundlers, SPA frameworks, TypeScript, Tailwind ni backend en fase local. Inspeccionar el repositorio existente y conservar trabajo previo compatible; adaptar la estructura si ya existe, documentando cambios. La separación siguiente es orientativa y suficiente:
+
+```text
+formulario-docente/
+├── index.html
+├── css/styles.css
+├── js/
+│   ├── app.js          # Estado, navegación y renderizado
+│   ├── questions.js    # Definiciones y lógica condicional pura
+│   ├── calendar.js     # Calendario y horarios
+│   ├── config.js       # Disponibilidad y constantes
+│   └── api.js          # Contrato y adaptador simulado
+├── assets/             # Solo si se necesitan recursos locales
+├── docs/
+│   └── MEMORIA_FORMULARIO_DOCENTE_v1.0.0.md
+└── README.md
+```
+
+Esta memoria concentra instrucciones y especificación. Un `AGENTS.md` breve puede remitir a ella si el repositorio lo necesita, sin duplicar reglas ni crear tres fuentes contradictorias.
+
+**Contrato propuesto de persistencia** (no API remota implementada):
+- `getAvailability({month, timeZone})` → promesa con slots `slotId`, `date` (`YYYY-MM-DD`), `startTime`, `endTime` (`HH:mm`), `status` (`available`/`reserved`), zona horaria. No exponer datos de otros docentes.
+- `submitBooking(payload)` → promesa con resultado confirmado o error distinguible (`SLOT_UNAVAILABLE`, `VALIDATION_ERROR`, `NETWORK_ERROR`, etc.). Respuesta de éxito con `submissionId`, `bookingId`, slot confirmado y modo `demo` o `live`.
+- La UI depende del contrato asíncrono, no de detalles de localStorage o Sheets. En demo, simular latencia/errores bajo configuración de pruebas (sin retrasos artificiales en navegación habitual).
+- Usar `submissionId` opaco y estable para el mismo intento de confirmación; cambiarlo solo si se inicia una operación nueva o se cambia el contenido/slot tras un rechazo definitivo. La versión real deberá ser idempotente.
+
+Esquema orientativo de un envío (IDs de opciones no visibles; acordar el mapeo definitivo antes de integrar):
+
+```json
+{
+  "schemaVersion": 1,
+  "submissionId": "opaque-unique-id",
+  "teacher": {"fullName": "Nombre de prueba", "whatsapp": "+51900000000"},
+  "answers": {
+    "professionalContext": "Primaria, Matemática",
+    "aiExperience": "never",
+    "activities": ["materials"],
+    "otherActivity": "",
+    "frequency": "2_4_days",
+    "timeSpent": "up_to_30_min",
+    "programs": ["microsoft_office"],
+    "otherPrograms": "",
+    "expectations": ""
+  },
+  "booking": {
+    "slotId": "2026-12-14T15:00",
+    "date": "2026-12-14",
+    "startTime": "15:00",
+    "endTime": "15:35",
+    "timeZone": "America/Lima"
+  }
+}
+```
+
+Usar `null` para P04/P05 no aplicables; un ID explícito como `unknown` para «No lo sé»; cadena vacía para texto opcional no respondido y arreglo vacío para opciones múltiples sin selección. No confundir estos estados. IDs de P03 son los del documento original; definir IDs estables para las otras opciones en `questions.js`. Timestamp definitivo y IDs de reserva se deben asignar/validar en servidor en producción.
+
+## 11. Integración futura y seguridad (fuera del alcance actual)
+
+Google Sheets será el almacenamiento previsto, una fila por envío confirmado. El mecanismo concreto aún no está definido; Google Apps Script es una opción propuesta, no una decisión definitiva. No llamar Google Sheets directamente desde el navegador con credenciales privilegiadas. No crear hojas, APIs, tokens, scripts ni servicios externos en fase local. A futuro, validar datos y disponibilidad en servidor; comprobar y guardar reserva y diagnóstico como una única operación lógica bajo control de concurrencia (p. ej. bloqueo de Apps Script y un registro autoritativo, si se elige ese camino); reintentos idempotentes; prevenir inyección de fórmulas en Sheets; limitar abuso; no exponer contactos ni respuestas a otros usuarios; definir permisos, retención y privacidad. La selección de un horario no lo bloquea para otros hasta confirmación real. No publicar la demo como sistema real. Hosting, dominio y despliegue quedan pendientes.
+
+## 12. Pruebas y criterios de aceptación de la fase local
+
+| Área | Prueba mínima esperada |
+|---|---|
+| Identificación | Campos obligatorios, formato razonable de teléfono, volver sin perder datos; usar ejemplos ficticios |
+| Navegación | Ruta normal y ruta corta; retroceso correcto; avance automático sin doble salto |
+| P03 | Una tarea, dos tareas cortas/largas, tres o más, Otra con/sin texto, desconocimiento excluyente |
+| Dependencias | Cambiar tarea/texto invalida P04–P05; reordenar no invalida; P06/P07 permanecen |
+| Opcionales | P06 sin respuesta, solo texto, combinación; P07 Omitir limpia texto, no envía |
+| Calendario | Días pasados/cerrados/llenos; cambio de día; horarios ocupados, selección y retroceso |
+| Confirmación | Sin envío previo, una operación por clic, éxito solo confirmado, conflicto, error/reintento |
+| Persistencia demo | Slot ocupado tras recarga en mismo navegador, reinicio documentado, sin PII persistida |
+| UX | 320, 375, 390, 768 y 1440 px (orientativo); teclado, foco, contraste y sin desbordamiento |
+| Rendimiento | Sin dependencias externas, sin solicitudes entre preguntas, peso propio objetivo <100 KB, fluidez |
+
+Usar pruebas automatizadas ligeras para funciones puras si el entorno ya lo permite (p. ej. test runner nativo de Node si está instalado), y comprobar en navegador cuando esté disponible. Documentar comandos, pruebas ejecutadas, resultados y pruebas no ejecutadas. No declarar verificado algo no probado. Probar con reloj de referencia controlado para evitar fallos dependientes del calendario. Incluir instrucciones de inicio local, p. ej. `python -m http.server 8000` desde la raíz si Python está disponible, y abrir `http://localhost:8000`. No requerir instalar dependencias para ejecutar el frontend.
+
+## 13. Roadmap y estado
+
+| Fase | Alcance | Estado al 2026-12-05 |
+|---|---|---|
+| 0 | Descubrimiento, especificación, arquitectura y dirección visual | Consolidada para arrancar; pendientes no bloqueantes |
+| 1 | MVP local: interfaz, identificación, diagnóstico, calendario, adaptador demo y pruebas básicas | Siguiente; no iniciada/verificada |
+| 2 | QA local, refinamiento visual, rendimiento y prueba de experiencia | Pendiente |
+| 3 | Integración real con Google Sheets y reserva compartida sin duplicados | Pendiente |
+| 4 | Despliegue, pruebas reales y validación con docentes | Pendiente |
+
+**Siguiente acción:** entregar esta memoria y referencias visuales a Codex, ejecutar el prompt de fase 1, inspeccionar los cambios y probar localmente. No marcar fase 1 como terminada sin evidencia. La prueba con docentes y el tiempo real de uso se validarán posteriormente.
+
+## 14. Decisiones pendientes / supuestos controlados
+
+- Disponibilidad real de diciembre, sábados/domingos, franjas y excepciones. Configuración de demo no equivale a agenda real.
+- Confirmar si la landing agenda solo la primera sesión y la segunda se coordina por WhatsApp. MVP provisional reserva un único slot.
+- Aprobar identidad visual, tokens, tipografía y copy adaptado de bienvenida/confirmación. No copiar literalmente las referencias.
+- Confirmar umbral de longitud de dos tareas (150 caracteres provisional), formato de nombre completo y reglas definitivas de teléfono.
+- Elegir mecanismo de integración, estructura de hoja, privacidad, autenticación/abuso y hosting; no bloquear el MVP.
+- Medir tiempo total real con identificación y reserva; el objetivo original corresponde al diagnóstico y no está validado.
+
+## 15. Protocolo de memoria y control de cambios
+
+Guardar este archivo en el repositorio y usarlo como contexto de cada nueva sesión de desarrollo. Antes de modificar funcionalidad, revisar la última versión. Actualizarlo cuando cambien requisitos, decisiones, implementación o resultados de prueba; distinguir propuesta, confirmado, implementado y verificado. No borrar pendientes ni registrar como realizado trabajo no ejecutado. Mantener un changelog breve y versionar el archivo (parche para correcciones, menor para nuevas decisiones/capacidades, mayor para cambios incompatibles). Conservar versiones anteriores en Git o copias. El usuario puede compartir la última versión en futuras conversaciones para recuperar contexto; el archivo no se sincroniza automáticamente entre chats o Codex. Evitar duplicar requisitos en otros documentos; si existe AGENTS.md, apuntar a la versión vigente.
+
+### Historial
+
+- **1.0.0 — 2026-12-05:** consolidación inicial de especificación original y decisiones posteriores: identificación obligatoria, reserva de diciembre, cambio de P07 y envío final, identidad editorial, stack vanilla, arquitectura local desacoplada, pruebas, fases y pendientes. No se ha generado ni probado código de la landing en esta conversación.
