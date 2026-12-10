@@ -12,9 +12,9 @@ La hoja `Disponibilidad` contiene 52 horarios oficiales del 11 al 20 de diciembr
 
 ## Despliegue pendiente
 
-Al 10 de diciembre de 2026 no existe repositorio Git para esta carpeta ni repositorio correspondiente en la cuenta GitHub vinculada, ni Worker `formulario-docente`. La zona `valana.tech` está activa y `docencia.valana.tech` no presenta Custom Domain ni DNS ocupado. Las herramientas remotas disponibles no permiten crear el repositorio privado o completar la autorización inicial de Workers Builds; no se ha publicado una versión incompleta.
+El repositorio público `CuevaBenjamin-dev/formulario-docente` ya contiene el código vigente en `main`. La carpeta local aún no tiene `.git` y no existe el Worker `formulario-docente`. La zona `valana.tech` está activa y `docencia.valana.tech` no presenta Custom Domain ni DNS ocupado. La autorización inicial de GitHub en Workers Builds aún requiere intervención del propietario; no se ha publicado una versión incompleta.
 
-Configuración objetivo: repositorio privado `formulario-docente`, rama `main`; Cloudflare Workers Builds con comando de compilación `npm run build:public` y despliegue `npx cf deploy`; Worker `formulario-docente` con Static Assets y `/api/*`; Custom Domain `docencia.valana.tech`. Configurar `APPS_SCRIPT_URL` y `API_SECRET` como secretos de ejecución del Worker con exactamente los valores vigentes de la integración local. No subir `.dev.vars` ni utilizarlo como secreto de compilación.
+Configuración objetivo: repositorio público `formulario-docente`, rama `main`; Cloudflare Workers Builds con comando de compilación `npm run build:public` y despliegue `npx cf deploy`; Worker `formulario-docente` con Static Assets y `/api/*`; Custom Domain `docencia.valana.tech`. Configurar `APPS_SCRIPT_URL` y `API_SECRET` como secretos de ejecución del Worker con exactamente los valores vigentes de la integración local. No subir `.dev.vars` ni utilizarlo como secreto de compilación.
 
 Después de publicar, verificar HTTPS, archivos estáticos, `/api/availability`, 52 horarios oficiales, ausencia de archivos privados, compresión HTTP y build de `main`. No generar reservas sobre la agenda oficial para esta comprobación.
 

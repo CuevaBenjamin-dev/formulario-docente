@@ -6,7 +6,7 @@ Aplicación de una página con HTML5, CSS nativo y JavaScript puro. Cloudflare W
 
 La integración local frontend → Worker → Apps Script → Google Sheets y las pruebas autorizadas de reserva, idempotencia y concurrencia se completaron. Los registros ficticios se limpiaron posteriormente. La agenda oficial vigente tiene 52 horarios del 11 al 20 de diciembre de 2026, con zona America/Lima. La hoja `Respuestas` solo contiene encabezados al momento de la última lectura.
 
-**No hay despliegue público ni integración GitHub → Cloudflare configurada.** El subdominio definitivo reservado para este proyecto es `docencia.valana.tech`; no está asociado aún.
+El código fuente está publicado en el [repositorio GitHub](https://github.com/CuevaBenjamin-dev/formulario-docente) (público), rama `main`. **No hay despliegue público ni integración GitHub → Cloudflare configurada.** El subdominio definitivo reservado para este proyecto es `docencia.valana.tech`; no está asociado aún.
 
 ## Desarrollo local
 
@@ -22,7 +22,7 @@ Abrir `http://127.0.0.1:8787/` sin `?demo=1` para usar la API real. El modo demo
 
 ## Publicación prevista
 
-- Repositorio privado `formulario-docente`, rama `main`.
+- Repositorio público `formulario-docente`, rama `main` (creado y con código publicado).
 - Cloudflare Workers + Static Assets: Worker `formulario-docente`, Custom Domain `docencia.valana.tech`.
 - Workers Builds: compilación `npm run build:public`, despliegue `npx cf deploy`, únicamente desde `main`.
 - Secretos de ejecución en Cloudflare: `APPS_SCRIPT_URL` y `API_SECRET`; nunca en GitHub ni en recursos estáticos.
