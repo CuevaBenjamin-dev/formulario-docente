@@ -5,6 +5,9 @@ export default defineConfig({
     name: 'formulario-docente',
     entrypoint: './worker/index.js',
     compatibilityDate: '2026-12-08',
+    domains: ['docencia.valana.tech'],
+    workersDev: false,
+    previewUrls: false,
     assets: { runWorkerFirst: ['/api/*'] },
     env: {
       ASSETS: bindings.assets(),
