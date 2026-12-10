@@ -1,23 +1,27 @@
-# Integración y despliegue: estado vigente
+# Integración y operación en producción
 
-## Integración real verificada
+## Componentes
 
-El frontend, el Worker local, Google Apps Script y Google Sheets se comunicaron correctamente. Se comprobaron disponibilidad, reserva real con datos ficticios, idempotencia, concurrencia, rechazo de horarios ocupados y bloqueados y conservación de respuestas ante conflictos. El usuario limpió después los registros de prueba. La lectura del 10 de diciembre de 2026 mostró solo encabezados en `Respuestas`.
+- Frontend HTML/CSS/JavaScript: nueve archivos estáticos permitidos, generados por `npm run build:public` en `dist/`.
+- Worker `formulario-docente`: atiende `/api/*` antes de Static Assets.
+- Google Apps Script: recibe la credencial solo del Worker y consulta o registra en la hoja privada.
+- Repositorio público `CuevaBenjamin-dev/formulario-docente`, rama `main`; Workers Builds despliega cada push de producción.
+- Dominio: `https://docencia.valana.tech` como Custom Domain de la zona `valana.tech`.
 
-La hoja `Disponibilidad` contiene 52 horarios oficiales del 11 al 20 de diciembre de 2026. De lunes a viernes: 19:30, 20:15, 21:00 y 21:45. Sábados y domingos: 15:40, 16:25, 17:10, 17:55, 20:30, 21:15 y 22:00. Cada clase dura 35 minutos y hay 10 minutos entre clases contiguas. La única columna `Estado` muestra `DISPONIBLE`, `RESERVADO`, `BLOQUEADO` o `PASADO`; las reservas confirmadas de `Respuestas` determinan automáticamente `RESERVADO`. No restaurar la agenda antigua de prueba.
+## Builds y secretos
 
-## Seguridad de archivos
+Workers Builds usa raíz `/`, compilación `npm run build:public && npx cf build` y despliegue `npx cf deploy --prebuilt`. La versión de Node del build debe ser compatible con Node 24 y Cloudflare CLI 1.0.0 incluido en `package-lock.json`. Las previews de Builds y las URLs alternativas `workers.dev` están desactivadas por separado.
 
-`.dev.vars` contiene los valores locales de `APPS_SCRIPT_URL` y `API_SECRET` y está excluido por `.gitignore`. No copiarlo a GitHub, `dist/` ni mensajes. `npm run build:public` crea una lista cerrada de nueve recursos públicos. `integration/Code.gs`, `worker/index.js`, documentación y pruebas pueden estar en el repositorio privado, pero no como archivos estáticos.
+Los valores `APPS_SCRIPT_URL` y `API_SECRET` están configurados como secretos de ejecución en Cloudflare y no deben copiarse a GitHub ni a variables públicas. `.dev.vars` es solo local y está excluido. Tras cada push a `main`, comprobar el build, la URL pública y `/api/availability`. No usar `--force` habitualmente.
 
-## Despliegue pendiente
+## Agenda
 
-El repositorio público `CuevaBenjamin-dev/formulario-docente` ya contiene el código vigente en `main`. La carpeta local aún no tiene `.git` y no existe el Worker `formulario-docente`. La zona `valana.tech` está activa y `docencia.valana.tech` no presenta Custom Domain ni DNS ocupado. La autorización inicial de GitHub en Workers Builds aún requiere intervención del propietario; no se ha publicado una versión incompleta.
+Administrar los horarios en la pestaña `Disponibilidad` de Google Sheets con una fila por clase: `Fecha` AAAA-MM-DD, `Inicio` HH:mm, `Fin` HH:mm y `Estado`. Para abrir una fila, indicar `DISPONIBLE`; para cerrarla, `BLOQUEADO`. Las fórmulas muestran `RESERVADO` ante una reserva confirmada en `Respuestas` y `PASADO` cuando la clase ya empezó. El Worker valida nuevamente la disponibilidad antes de guardar, bajo bloqueo de Apps Script; no editar manualmente reservas para cambiar un horario.
 
-Configuración objetivo: repositorio público `formulario-docente`, rama `main`; Cloudflare Workers Builds con comando de compilación `npm run build:public` y despliegue `npx cf deploy`; Worker `formulario-docente` con Static Assets y `/api/*`; Custom Domain `docencia.valana.tech`. Configurar `APPS_SCRIPT_URL` y `API_SECRET` como secretos de ejecución del Worker con exactamente los valores vigentes de la integración local. No subir `.dev.vars` ni utilizarlo como secreto de compilación.
+La agenda oficial vigente tiene 52 horarios del 11 al 20 de diciembre de 2026. No restaurar las antiguas filas ficticias. `Respuestas` solo tenía encabezados en la última lectura del 10 de diciembre.
 
-Después de publicar, verificar HTTPS, archivos estáticos, `/api/availability`, 52 horarios oficiales, ausencia de archivos privados, compresión HTTP y build de `main`. No generar reservas sobre la agenda oficial para esta comprobación.
+## Resultado comprobado
 
-## Decisión del usuario
+Tras el build originado por el push `e21463de`, el dominio sirvió HTML, CSS y JavaScript por HTTPS sin inicio de sesión. La API respondió HTTP 200 con `mode: live`, 52 horarios y `Cache-Control: no-store`; los bindings secretos siguieron presentes. Cloudflare entregó los nueve recursos con Brotli. `integration/Code.gs`, `worker/index.js`, `.dev.vars` y `README.md` devolvieron 404 como rutas estáticas. No se crearon reservas durante el despliegue.
 
-En esta intervención no se añaden aviso ni casilla de privacidad al formulario. El usuario comunicará la información a los docentes fuera de la aplicación. Esta decisión no acredita cumplimiento legal del tratamiento de datos personales.
+No se incorporaron avisos ni casillas de privacidad a la interfaz por decisión del usuario. La comunicación informativa se gestionará fuera de la aplicación; esta decisión no acredita cumplimiento legal. La carpeta local original sigue sin conexión Git con el repositorio remoto.
