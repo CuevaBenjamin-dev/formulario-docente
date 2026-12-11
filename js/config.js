@@ -8,7 +8,7 @@ export const SCHEDULE = Object.freeze({
   weekdays: [0, 1, 2, 3, 4, 5, 6], // domingo = 0
   closedDates: [],
   extraDates: [],
-  sessionMinutes: 35,
+  sessionMinutes: 50,
   breakMinutes: 10,
   weekdayBlocks: [{ startTime: '19:30', sessionCount: 4 }],
   weekendBlocks: [

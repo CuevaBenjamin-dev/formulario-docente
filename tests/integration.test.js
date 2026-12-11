@@ -11,7 +11,7 @@ const context = vm.createContext({ Date, Set, Map, Error, JSON, String, Number, 
 vm.runInContext(`${sheetSource}\nglobalThis.probe = { validate_, doPost, enabledSlots_, future_, safe_, booking_, availability_, setupSpreadsheet, onEdit };`, context);
 
 function payload() {
-  return { schemaVersion: 1, submissionId: '12345678-1234-4234-8234-123456789abc', teacher: { fullName: 'Docente Ficticio', whatsapp: '+51 900 123 456' }, answers: { professionalContext: 'Primaria', aiExperience: 'other_ai', otherAiTool: 'Gemini', activities: ['unknown'], otherActivity: '', frequency: null, timeSpent: null, programs: [], otherPrograms: '', expectations: '' }, booking: { slotId: '2026-12-18T15:00', date: '2026-12-18', startTime: '15:00', endTime: '15:35', timeZone: 'America/Lima' } };
+  return { schemaVersion: 1, submissionId: '12345678-1234-4234-8234-123456789abc', teacher: { fullName: 'Docente Ficticio', whatsapp: '+51 900 123 456' }, answers: { professionalContext: 'Primaria', aiExperience: 'other_ai', otherAiTool: 'Gemini', activities: ['unknown'], otherActivity: '', frequency: null, timeSpent: null, programs: [], otherPrograms: '', expectations: '' }, booking: { slotId: '2026-12-18T15:00', date: '2026-12-18', startTime: '15:00', endTime: '15:50', timeZone: 'America/Lima' } };
 }
 
 test('Apps Script valida el payload y rechaza horarios o respuestas incompatibles', () => {
@@ -72,7 +72,7 @@ test('Una disponibilidad nueva se convierte en estado calculado en la misma colu
 test('Apps Script guarda una fila, devuelve el mismo resultado al reintentar y rechaza un horario ocupado', () => {
   const answerHeaders = ['ID de reserva','Fecha de registro','Nombre y apellido','WhatsApp','Nivel y área','Experiencia con IA','Otra herramienta de IA','Actividades a facilitar','Otra actividad','Frecuencia','Tiempo invertido','Programas habituales','Otros programas','Expectativas','Fecha de sesión','Hora de inicio','Hora de finalización','Estado de reserva','Contactado por WhatsApp','submissionId','slotId','schemaVersion','payloadHash'];
   const answerRows = [answerHeaders];
-  const availabilityRows = [['Fecha','Inicio','Fin','Estado'], ['2099-12-18','15:00','15:35','DISPONIBLE'], ['2099-12-18','15:45','16:20','BLOQUEADO'], ['2099-12-18','16:30','17:05','RESERVADO']];
+  const availabilityRows = [['Fecha','Inicio','Fin','Estado'], ['2099-12-18','15:00','15:50','DISPONIBLE'], ['2099-12-18','15:45','16:35','BLOQUEADO'], ['2099-12-18','16:30','17:20','RESERVADO']];
   function sheet(rows) {
     return {
       getLastColumn: () => rows[0].length, getLastRow: () => rows.length,
@@ -100,7 +100,7 @@ test('Apps Script guarda una fila, devuelve el mismo resultado al reintentar y r
     },
   };
   const data = payload();
-  data.booking = { slotId: '2099-12-18T15:00', date: '2099-12-18', startTime: '15:00', endTime: '15:35', timeZone: 'America/Lima' };
+  data.booking = { slotId: '2099-12-18T15:00', date: '2099-12-18', startTime: '15:00', endTime: '15:50', timeZone: 'America/Lima' };
   const first = context.probe.booking_(data);
   assert.equal(answerRows.length, 2);
   assert.equal(context.probe.booking_(data).bookingId, first.bookingId);

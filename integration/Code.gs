@@ -155,7 +155,7 @@ function enabledSlots_(book) {
     const startTime = sheetTime_(row[1]);
     const endTime = sheetTime_(row[2]);
     const state = String(row[3] || '').trim().toUpperCase();
-    if (!validDate_(date) || !validTime_(startTime) || !validTime_(endTime) || minutes_(endTime) - minutes_(startTime) !== 35) return;
+    if (!validDate_(date) || !validTime_(startTime) || !validTime_(endTime) || minutes_(endTime) - minutes_(startTime) !== 50) return;
     const slotId = date + 'T' + startTime;
     const status = state === 'DISPONIBLE' ? 'available' : state === 'RESERVADO' ? 'reserved' : 'blocked';
     const prior = slots.get(slotId);
@@ -235,7 +235,7 @@ function validate_(input) {
   if (!answers.activities.includes('other') && answers.otherActivity) fail_('VALIDATION_ERROR', 'Revisa las actividades seleccionadas.');
   const measured = answers.activities.some(item => item !== 'other' && item !== 'unknown') || !!answers.otherActivity;
   if (measured !== !!answers.frequency || measured !== !!answers.timeSpent) fail_('VALIDATION_ERROR', 'Revisa las respuestas de frecuencia y tiempo.');
-  if (booking.timeZone !== TZ || !validDate_(booking.date) || !validTime_(booking.startTime) || !validTime_(booking.endTime) || minutes_(booking.endTime) - minutes_(booking.startTime) !== 35 || booking.slotId !== booking.date + 'T' + booking.startTime) fail_('VALIDATION_ERROR', 'Horario inválido.');
+  if (booking.timeZone !== TZ || !validDate_(booking.date) || !validTime_(booking.startTime) || !validTime_(booking.endTime) || minutes_(booking.endTime) - minutes_(booking.startTime) !== 50 || booking.slotId !== booking.date + 'T' + booking.startTime) fail_('VALIDATION_ERROR', 'Horario inválido.');
   return { schemaVersion: 1, submissionId: input.submissionId, teacher: { fullName: plain_(teacher.fullName, 120, true), whatsapp: phone_(teacher.whatsapp) }, answers, booking: { slotId: booking.slotId, date: booking.date, startTime: booking.startTime, endTime: booking.endTime, timeZone: TZ } };
 }
 

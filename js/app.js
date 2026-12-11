@@ -59,7 +59,7 @@ function renderWelcome() {
     <section class="hero" aria-labelledby="welcome-title">
       <div class="hero-inner"><div class="hero-presentation">
         <p class="eyebrow">INTELIGENCIA ARTIFICIAL PARA DOCENTES</p>
-        <h1 id="welcome-title">¡Personalicemos tu <em>primera sesión!</em></h1>
+        <h1 id="welcome-title">¡Personalicemos tu <em>sesión!</em></h1>
         <p class="lead">Me gustaría conocer un poco sobre ti y tu forma de trabajar para preparar una sesión enfocada en lo que realmente necesitas.</p>
         </div><div class="hero-actions">
           <p class="hero-time"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v6l4 3"></path></svg><span>1–2 minutos aprox.</span></p>
@@ -427,7 +427,7 @@ function renderCalendar() {
   app.innerHTML = `<section class="flow flow-wide" aria-labelledby="screen-title">
     ${flowTop('02 / Reserva')}
     <h1 id="screen-title">Elige cuándo nos vemos.</h1>
-    <p class="reservation-intro">Sesión individual · 35 minutos <span>· Hora de Perú</span></p>
+    <p class="reservation-intro">Sesión individual · 50 minutos <span>· Hora de Perú</span></p>
     <div class="reservation-layout"><div class="panel" id="calendar-panel"></div><div class="panel" id="slots-panel"></div></div>
     <div id="booking-summary"></div>
     <p class="status-message" id="booking-status" role="status" aria-live="polite"></p>
@@ -530,7 +530,7 @@ function renderCalendar() {
   const selected = state.availability.find(item => item.slotId === state.slotId && item.status === 'available');
   if (selected) {
     const summary = app.querySelector('#booking-summary');
-    summary.innerHTML = `<div class="booking-summary"><h2>Confirma tu elección</h2><p id="summary-teacher"></p><p id="summary-date"></p><p id="summary-time"></p><p>35 minutos · Hora de Perú</p><button class="button button-accent" id="confirm" type="button">Confirmar mi sesión</button></div>`;
+    summary.innerHTML = `<div class="booking-summary"><h2>Confirma tu elección</h2><p id="summary-teacher"></p><p id="summary-date"></p><p id="summary-time"></p><p>50 minutos · Hora de Perú</p><button class="button button-accent" id="confirm" type="button">Confirmar mi sesión</button></div>`;
     summary.querySelector('#summary-teacher').textContent = state.teacher.fullName;
     summary.querySelector('#summary-date').textContent = formatDate(selected.date);
     summary.querySelector('#summary-time').textContent = formatRange(selected);
@@ -589,7 +589,7 @@ function renderThanks() {
     <div class="success-symbol" aria-hidden="true">✓</div>
     <p class="eyebrow">Reserva registrada</p>
     <h1 id="screen-title">¡Tu clase personalizada está lista!</h1>
-    <div class="booking-summary"><h2>Resumen de tu reserva</h2><p><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 10h18"></path></svg><span id="thanks-date"></span></p><p><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l4 2"></path></svg><span id="thanks-time"></span></p><p>35 minutos · Hora de Perú</p></div>
+    <div class="booking-summary"><h2>Resumen de tu reserva</h2><p><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4M17 3v4M3 10h18"></path></svg><span id="thanks-date"></span></p><p><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l4 2"></path></svg><span id="thanks-time"></span></p><p>50 minutos · Hora de Perú</p></div>
     <div class="success-quote"><p>Tus respuestas me ayudarán a preparar una clase enfocada en lo que realmente necesitas aprender.</p><p>Antes de tu clase, te escribiremos por WhatsApp para recordarte la fecha y el horario.</p><p>¡Nos vemos pronto!</p><p><strong>Benjamín Cueva</strong></p></div>
   </section>`;
   app.querySelector('#thanks-date').textContent = formatDate(slot.date);
