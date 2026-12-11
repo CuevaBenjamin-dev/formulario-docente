@@ -10,7 +10,9 @@ Cloudflare Workers + Static Assets entrega los nueve recursos públicos. `worker
 
 Cloudflare Workers Builds está conectado a este repositorio. Cada push a `main` inicia la compilación y el despliegue de `formulario-docente`. Directorio raíz `/`; comando de compilación `npm run build:public && npx cf build`; despliegue `npx cf deploy --prebuilt`. Las previews de Builds están desactivadas. `cloudflare.config.ts` declara el dominio, los bindings, `/api/*`, y desactiva `workers.dev` y Preview URLs. Para actualizar el sitio, publicar el cambio en `main` y comprobar el resultado del build; los secretos de ejecución permanecen en Cloudflare.
 
-La carpeta local original todavía no está vinculada a Git. Su sincronización con el repositorio se deja para una intervención independiente.
+La carpeta local original todavía no está vinculada a Git. Sus 29 archivos publicados coincidían con `main` en la revisión del 11 de diciembre de 2026. Para vincularla sin borrar archivos ni reescribir el trabajo local, el propietario debe ejecutar en PowerShell, desde esta carpeta: `git init -b main`, `git remote add origin https://github.com/CuevaBenjamin-dev/formulario-docente.git`, `git fetch origin main`, `git reset --mixed origin/main` y `git status --short --branch`. `reset --mixed` establece el historial remoto en la rama local y conserva el contenido del directorio de trabajo. `.dev.vars`, `node_modules/` y `dist/` siguen excluidos; `references/` permanece local y no debe añadirse por accidente.
+
+Después de vincularla, antes de cada cambio: `git pull --ff-only origin main`. Para publicar, agregar únicamente los archivos previstos con `git add -- <rutas>`, crear un commit con `git commit -m "descripción del cambio"` y ejecutar `git push origin main`. Comprobar el build automático y la URL pública. Si cambia `integration/Code.gs`, el push no actualiza el proyecto de Google Apps Script: copiar el código al proyecto existente, actualizar su implementación web y verificar la integración por separado. No incorporar los secretos al commit.
 
 ## Agenda
 
