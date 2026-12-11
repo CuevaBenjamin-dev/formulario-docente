@@ -57,7 +57,6 @@ function guideFollowup(field) {
 function renderWelcome() {
   app.innerHTML = `
     <section class="hero" aria-labelledby="welcome-title">
-      <div class="hero-graphic" aria-hidden="true"></div>
       <div class="hero-inner"><div class="hero-presentation">
         <p class="eyebrow">INTELIGENCIA ARTIFICIAL PARA DOCENTES</p>
         <h1 id="welcome-title">¡Personalicemos tu <em>primera sesión!</em></h1>
