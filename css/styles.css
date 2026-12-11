@@ -248,7 +248,7 @@ body[data-screen="identify"]:has(.field-error:not(:empty)) .field-hint { display
 .actions .button { flex: 1; }
 .actions .button:not(.button-light) { justify-content: space-between; }
 body[data-screen="question"] .flow { margin-top: 16px; margin-bottom: 32px; }
-body[data-screen="question"][data-question="p03"] .flow, body[data-screen="question"][data-question="p06"] .flow { margin-bottom: calc(94px + env(safe-area-inset-bottom)); }
+body[data-screen="question"][data-question="p03"] .flow, body[data-screen="question"][data-question="p05"] .flow, body[data-screen="question"][data-question="p06"] .flow { margin-bottom: calc(94px + env(safe-area-inset-bottom)); }
 body[data-screen="question"][data-question="p02"] .flow:has(#other-ai-tool) { margin-bottom: calc(110px + env(safe-area-inset-bottom)); }
 body[data-screen="question"] .question-body .actions > .button:first-child { display: inline-flex; }
 body[data-screen="question"] .question-body .actions:has(> .button:only-child) { display: flex; }
